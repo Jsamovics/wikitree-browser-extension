@@ -295,6 +295,9 @@ const AI_SLOW_AFTER_MS = { local: 10000, other: 20000 };
 const AI_GIVE_UP_AFTER_MS = 270000;
 
 async function callAiProvider(provider, key, model, system, prompt, tabId) {
+  if (provider === "copilot") {
+    throw new Error("Copilot is restricted to the synthetic demo in AI Settings. Genie and other AI features cannot send profile data to Copilot.");
+  }
   const entry = AI_PROVIDERS[provider];
   if (!entry) throw new Error("Unknown provider: " + provider);
   const local = provider === "ollama" && key === "ollama-local";

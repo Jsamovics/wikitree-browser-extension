@@ -853,7 +853,46 @@ function addAiSettingsDialog() {
         : option
     );
   }
+  if ((typeof WBE_WEBVIEW !== "undefined" && WBE_WEBVIEW) || !navigatorDetect.browser.Blink) {
+    aiOptions = aiOptions.map((option) =>
+      option.id === "aiProvider"
+        ? { ...option, values: option.values.filter((value) => value.value !== "copilot") }
+        : option
+    );
+  }
   addOptionsForFeature(SHARED_AI_SETTINGS, $content.get(0), [intro, ...aiOptions]);
+  if (!(typeof WBE_WEBVIEW !== "undefined" && WBE_WEBVIEW) && navigatorDetect.browser.Blink) {
+    const pilot = document.createElement("section");
+    const explanation = document.createElement("p");
+    explanation.textContent =
+      "Copilot pilot: only the bundled fictional comparison can be sent. It cannot answer Genie questions or process profiles. " +
+      `Start the local companion with WBE_EXTENSION_ID=${chrome.runtime.id}, then run the demo below.`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ai-settings-button";
+    button.textContent = "Allow local access and run synthetic demo";
+    const result = document.createElement("pre");
+    result.style.whiteSpace = "pre-wrap";
+    result.setAttribute("aria-live", "polite");
+    button.addEventListener("click", () => {
+      chrome.permissions.request({ origins: ["http://127.0.0.1/*"] }, (granted) => {
+        const error = chrome.runtime.lastError;
+        if (error || !granted) {
+          result.textContent = `Local access was not granted${error ? `: ${error.message}` : "."}`;
+          return;
+        }
+        button.disabled = true;
+        result.textContent = "Asking Copilot about the bundled fictional example...";
+        chrome.runtime.sendMessage({ action: "copilotCompareSynthetic" }, (response) => {
+          const sendError = chrome.runtime.lastError;
+          button.disabled = false;
+          result.textContent = sendError?.message || response?.error || response?.result || "No response from the companion.";
+        });
+      });
+    });
+    pilot.append(explanation, button, result);
+    $content.append(pilot);
+  }
   $('<dialog id="aiSettingsDialog"></dialog>')
     .append(
       $('<div class="dialog-header"></div>')

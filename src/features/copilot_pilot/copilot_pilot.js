@@ -1,5 +1,4 @@
 import { shouldInitializeFeature } from "../../core/options/options_storage";
-import fixture from "../../../tools/copilot-companion/fixture.json";
 
 shouldInitializeFeature("copilotPilot").then((enabled) => {
   if (!enabled) return;
@@ -15,7 +14,7 @@ shouldInitializeFeature("copilotPilot").then((enabled) => {
   button.addEventListener("click", () => {
     output.style.display = "block";
     output.textContent = "Asking Copilot about synthetic example profiles…";
-    chrome.runtime.sendMessage({ action: "copilotCompareSynthetic", data: fixture }, (response) => {
+    chrome.runtime.sendMessage({ action: "copilotCompareSynthetic" }, (response) => {
       output.textContent = response?.result || response?.error || chrome.runtime.lastError?.message || "No response";
     });
   });

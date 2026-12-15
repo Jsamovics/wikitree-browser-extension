@@ -1,28 +1,33 @@
-# Copilot genealogy comparison pilot (local companion)
+# Copilot synthetic pilot
 
-Read-only pilot: sends **synthetic** profile data to GitHub Copilot (via the official
-`@github/copilot-sdk`) and prints a duplicate-candidate comparison.
+This Chrome pilot only sends the bundled fictional comparison in `fixture.json` to GitHub Copilot.
+It cannot process Genie prompts or real profiles. Selecting Copilot in AI Settings deliberately
+blocks ordinary Genie and Auto Bio AI requests rather than sending their contents elsewhere.
+The model has no agent tools; no WikiTree account is accessed and nothing is edited.
+Do not replace the fixture with real data. Copilot CLI may retain session history.
 
-- No WikiTree account access, no site edits, no live Geni/private data, no stored secrets.
-- Copilot session has **no tools** (`availableTools: []`), config discovery off, and every permission request rejected.
-- `core.mjs` refuses input not marked `"synthetic": true`, containing URLs/wikitree.com/geni.com, or over 4000 chars.
-- A human must review the output and make/save any WikiTree change.
+## Setup on Windows
 
-## Run
+1. Install Node.js 22.12 or newer and sign in to a Copilot-enabled account using the Copilot CLI.
+2. From the repository root, run `npm ci` and `npm run build`.
+3. In Chrome, open `chrome://extensions`, enable Developer mode, select **Load unpacked** and
+   choose the repository's `dist` folder. This creates a separate extension; it does not update
+   an existing store installation. Copy the new extension's 32-letter ID.
+4. In PowerShell, from the repository root, run:
 
-Requires Node >= 22.12 and a GitHub account with Copilot (sign in once with the `copilot` CLI, or set `COPILOT_CLI_PATH`).
+   ```powershell
+   cd tools\copilot-companion
+   npm ci
+   $env:WBE_EXTENSION_ID = "paste-your-extension-id-here"
+   node server.mjs
+   ```
 
-```
-cd tools/copilot-companion
-npm install
-node --test          # unit tests (no network)
-node run.mjs         # live Copilot call on fixture.json
-node run.mjs my.json # your own synthetic file
-```
+5. In the new extension's options, open **AI Settings**, select **GitHub Copilot (synthetic demo
+   only)**, then click **Allow local access and run synthetic demo** and grant the browser permission.
+   The displayed fictional comparison is sent to GitHub Copilot and shown in AI Settings.
+   Keep the companion terminal open while using the demo; Ctrl+C stops it.
 
-## Localhost endpoint
-
-`node server.mjs` listens on `127.0.0.1:8765` (`PORT` to change). `POST /compare` with the synthetic JSON body;
-only `chrome-extension://` / `moz-extension://` origins are accepted (others get 403), non-synthetic input gets 400.
-
-Not yet wired into the browser extension UI; that would need a local HTTP endpoint and extension permissions.
+`node --test` in this directory runs the companion tests without contacting Copilot.
+The server binds to `127.0.0.1:8765`, allows only the configured extension origin and accepts
+only an empty request body (`{}`). It never accepts caller-provided profiles or prompts.
+The extension ID is an origin restriction, not a secret or protection against other local processes.

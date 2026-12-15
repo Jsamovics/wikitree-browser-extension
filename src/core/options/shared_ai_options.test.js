@@ -42,6 +42,13 @@ beforeEach(() => {
 const optionsOf = (featureId) => features.find((feature) => feature.id === featureId).options;
 
 describe("shared AI settings", () => {
+  test("selecting the synthetic Copilot pilot does not fall back to another configured provider", () => {
+    expect(aiConfigFor({ aiProvider: "copilot", openAIKey: "key" })).toEqual({
+      provider: "copilot",
+      key: "copilot-synthetic-only",
+      model: "",
+    });
+  });
   test("one AI Settings section, which each feature that uses AI opens with a button", () => {
     expect(SHARED_AI_SETTINGS.options.map((option) => option.id)).toEqual(SHARED_AI_OPTION_IDS);
     for (const featureId of ["chat", "autoBio", "findAndReplace", "customChangeSummaryOptions"]) {

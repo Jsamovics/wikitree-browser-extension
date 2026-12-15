@@ -42,6 +42,7 @@ const PROVIDERS = [
   { value: "claude", text: "Anthropic Claude", keyId: "claudeKey", keyLabel: "Claude API Key", modelId: "claudeModel", modelLabel: "Claude Model" },
   { value: "perplexity", text: "Perplexity AI", keyId: "perplexityKey", keyLabel: "Perplexity API Key", modelId: "perplexityModel", modelLabel: "Perplexity Model" },
   { value: "xai", text: "xAI (Grok)", keyId: "xaiKey", keyLabel: "xAI API Key", modelId: "xaiModel", modelLabel: "xAI Model" },
+  { value: "copilot", text: "GitHub Copilot (synthetic demo only)", pilot: true },
   {
     value: "ollama",
     text: "Ollama (on this computer, or Ollama Cloud)",
@@ -58,12 +59,12 @@ const PROVIDERS = [
   },
 ];
 
-export const SHARED_AI_KEY_IDS = PROVIDERS.map((provider) => provider.keyId);
+export const SHARED_AI_KEY_IDS = PROVIDERS.map((provider) => provider.keyId).filter(Boolean);
 
 const keyOf = (options, provider) => String(options?.[provider.keyId] || "").trim();
 const inCloud = (options, provider) => Boolean(provider.whereId) && options?.[provider.whereId] === "cloud";
 // (Ollama on this computer needs no key; in the cloud, its own)
-const usableKey = (options, provider) => (provider.whereId && !inCloud(options, provider) ? OLLAMA_LOCAL_KEY : keyOf(options, provider));
+const usableKey = (options, provider) => (provider.pilot ? "copilot-synthetic-only" : provider.whereId && !inCloud(options, provider) ? OLLAMA_LOCAL_KEY : keyOf(options, provider));
 // Where the provider's model is chosen, and which list and default go with it
 const modelSlot = (options, provider) =>
   inCloud(options, provider) ? { optionId: provider.cloudModelId, list: `${provider.value}Cloud` } : { optionId: provider.modelId, list: provider.value };
@@ -114,7 +115,7 @@ export const SHARED_AI_MODEL_CONFIG = Object.fromEntries(
 
 export const SHARED_AI_OPTION_IDS = [
   "aiProvider",
-  ...PROVIDERS.flatMap((provider) => (provider.whereId ? [provider.whereId, provider.modelId, provider.keyId, provider.cloudModelId] : [provider.keyId, provider.modelId])),
+  ...PROVIDERS.flatMap((provider) => (provider.whereId ? [provider.whereId, provider.modelId, provider.keyId, provider.cloudModelId] : [provider.keyId, provider.modelId])).filter(Boolean),
   "aiModel",
 ];
 
@@ -164,7 +165,7 @@ export const SHARED_AI_SETTINGS = {
       values: PROVIDERS.map((provider) => ({ value: provider.value, text: provider.text })),
       defaultValue: "openai",
     },
-    ...PROVIDERS.flatMap((provider) => (provider.whereId ? ollamaOptions(provider) : [keyOption(provider), modelOption(provider, provider.modelId, provider.modelLabel, provider.value)])),
+    ...PROVIDERS.flatMap((provider) => (provider.pilot ? [] : provider.whereId ? ollamaOptions(provider) : [keyOption(provider), modelOption(provider, provider.modelId, provider.modelLabel, provider.value)])),
     {
       id: "aiModel",
       type: OptionType.TEXT,
