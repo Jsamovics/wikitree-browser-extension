@@ -9,7 +9,9 @@ jest.mock("./core/common", () => ({
   getBackupLink: jest.fn(),
   recordBackupMade: jest.fn(),
 }));
-jest.mock("./core/navigatorDetect", () => ({ navigatorDetect: { browser: { Blink: true } } }));
+jest.mock("./core/navigatorDetect", () => ({
+  navigatorDetect: { browser: { Blink: true, name: "Chrome" }, os: { name: "Windows" } },
+}));
 jest.mock("./core/options/options_storage", () => ({
   getFeatureOptions: () => Promise.resolve({}),
   shouldInitializeFeature: () => Promise.resolve(false),
@@ -33,6 +35,7 @@ test("AI settings renders the Copilot pilot and requests local access", () => {
   document.querySelector("#chat .ai-settings-button").click();
   expect(dialog.showModal).toHaveBeenCalled();
   expect(dialog.textContent).toContain("only the bundled fictional comparison");
+  expect(dialog.textContent).toContain("Compare public sources with Copilot");
   const button = [...dialog.querySelectorAll("button")].find((item) => item.textContent.includes("run synthetic demo"));
   expect(button).toBeDefined();
   button.click();

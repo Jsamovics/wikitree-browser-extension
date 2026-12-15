@@ -19,6 +19,7 @@ import { restoreOptions, restoreData, restoreAll, sendMessageToContentTab } from
 import { navigatorDetect } from "./core/navigatorDetect";
 import { getFeatureOptions, shouldInitializeFeature } from "./core/options/options_storage.js";
 import { initSafariPopupScrollFix } from "./core/popupScrollFix";
+import { createCopilotManualPanel } from "./core/ai/copilot_manual";
 
 shouldInitializeFeature("darkMode").then((result) => {
   if (result) {
@@ -892,6 +893,9 @@ function addAiSettingsDialog() {
     });
     pilot.append(explanation, button, result);
     $content.append(pilot);
+    if (navigatorDetect.browser.name === "Chrome" && navigatorDetect.os?.name === "Windows") {
+      $content.append(createCopilotManualPanel());
+    }
   }
   $('<dialog id="aiSettingsDialog"></dialog>')
     .append(

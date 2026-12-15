@@ -1,5 +1,6 @@
-export async function compareWithSession(client, prompt) {
+export async function compareWithSession(client, prompt, { model } = {}) {
   const session = await client.createSession({
+    ...(model ? { model, allowedModels: [model] } : {}),
     availableTools: [],
     enableConfigDiscovery: false,
     skipCustomInstructions: true,
