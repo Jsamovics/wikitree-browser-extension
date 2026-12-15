@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "note": "Entirely fictional people. Not WikiTree, Geni, or any real profile data.",
+  "profileA": {
+    "id": "Example-1",
+    "name": "Johan Testman",
+    "birth": { "date": "1850-03-12", "place": "Exampleville, Fictland" },
+    "death": { "date": "1921-11-02", "place": "Sampletown, Fictland" },
+    "spouse": "Anna Placeholder",
+    "children": ["Karl Testman", "Maria Testman"]
+  },
+  "profileB": {
+    "id": "Example-2",
+    "name": "Johann Testmann",
+    "birth": { "date": "1850-03", "place": "Exampleville" },
+    "death": { "date": "1921", "place": "Sampletown, Fictland" },
+    "spouse": "Anna Platzhalter",
+    "children": ["Carl Testmann", "Maria Testmann", "Emil Testmann"]
+  }
+}

@@ -774,6 +774,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
   }
 
+  // Pilot: forwards SYNTHETIC data only to the local Copilot companion (tools/copilot-companion).
+  if (message.action === "copilotCompareSynthetic") {
+    if (message.data?.synthetic !== true) {
+      sendResponse({ error: "Only synthetic data may be sent." });
+      return false;
+    }
+    fetch("http://127.0.0.1:8765/compare", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(message.data),
+    })
+      .then((r) => r.json())
+      .then(sendResponse)
+      .catch(() => sendResponse({ error: "Companion not running. Start it with: node server.mjs" }));
+    return true;
+  }
+
   if (message.action === "improveBioWithAI") {
     handleAIRequest(message, sendResponse, sender);
     return true; // Keep channel open for async response
