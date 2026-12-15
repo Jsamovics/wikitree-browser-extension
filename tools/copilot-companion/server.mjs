@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { CopilotClient } from "@github/copilot-sdk";
 import { buildPrompt } from "./core.mjs";
+import { compareWithSession } from "./session.mjs";
 
 export function createCompanionServer(extensionId, compare) {
   if (!/^[a-p]{32}$/.test(extensionId || "")) {
@@ -35,8 +36,8 @@ export function createCompanionServer(extensionId, compare) {
       if (!result) throw new Error("Empty response");
       return reply(200, { result });
     } catch (error) {
-      console.error("Copilot comparison failed; check the CLI authentication and connection.");
-      return reply(502, { error: "Copilot comparison failed. Check the companion console, CLI sign-in and connection." });
+      console.error("Copilot comparison or session deletion failed; session data may remain.");
+      return reply(502, { error: "Copilot comparison or session deletion failed; session data may remain." });
     } finally {
       busy = false;
     }
@@ -47,20 +48,7 @@ async function main() {
   const extensionId = process.env.WBE_EXTENSION_ID;
   const fixture = JSON.parse(await readFile(new URL("./fixture.json", import.meta.url), "utf8"));
   const client = new CopilotClient();
-  const server = createCompanionServer(extensionId, async () => {
-    const session = await client.createSession({
-      availableTools: [],
-      enableConfigDiscovery: false,
-      skipCustomInstructions: true,
-      onPermissionRequest: async () => ({ kind: "reject" }),
-    });
-    try {
-      const reply = await session.sendAndWait({ prompt: buildPrompt(fixture) }, 120000);
-      return reply?.data?.content;
-    } finally {
-      await session.disconnect();
-    }
-  });
+  const server = createCompanionServer(extensionId, () => compareWithSession(client, buildPrompt(fixture)));
   await client.start();
   server.on("error", async (error) => {
     console.error(`Companion could not listen: ${error.message}`);
