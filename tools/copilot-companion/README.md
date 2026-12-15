@@ -4,9 +4,11 @@ This Chrome pilot only sends the bundled fictional comparison in `fixture.json` 
 It cannot process Genie prompts or real profiles. Selecting Copilot in AI Settings deliberately
 blocks ordinary Genie and Auto Bio AI requests rather than sending their contents elsewhere.
 The model has no agent tools; no WikiTree account is accessed and nothing is edited.
-Do not replace the fixture with real data. The companion requests SDK session deletion after
-each comparison and reports failures, but deletion of synced copies and other provider retention
-have not been verified. This is not a production data-protection guarantee.
+Do not replace the fixture with real data. Before sending, the companion asks the SDK to turn off
+remote session export and checks the session's sync status; it refuses to send if these checks fail.
+It requests SDK session deletion after each comparison and reports failures. Deletion of any synced
+copies and other provider retention have not been verified. This is not a production data-protection
+guarantee.
 
 ## Setup on Windows
 
